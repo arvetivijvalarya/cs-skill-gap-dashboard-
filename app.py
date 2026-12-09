@@ -1,3 +1,4 @@
+
 import re
 import streamlit as st
 import streamlit.components.v1 as components
@@ -101,6 +102,17 @@ def inject_custom_styles(reduced_motion: bool = False) -> None:
             background: radial-gradient(circle, rgba(139, 92, 246, 0.50), rgba(79, 70, 229, 0.35));
         }}
         {animation_css}
+
+        /* Keep sidebar permanently visible without needing to click the arrow */
+        [data-testid="stSidebar"] {{
+            min-width: 300px !important;
+            max-width: 340px !important;
+            transform: none !important;
+        }}
+        [data-testid="collapsedControl"],
+        [data-testid="stSidebarCollapseButton"] {{
+            display: none !important;
+        }}
 
         /* Keep main content cleanly above ambient layer */
         .main .block-container, section.main > div.block-container {{
@@ -296,68 +308,242 @@ def render_glass_table(df: pd.DataFrame, max_height_px: int = 240) -> None:
 
 
 # ---------------------------------------------------------
-# 2. BUILT-IN MESSY SAMPLE DATASETS (INDUSTRY vs. CURRICULUM)
+# 2. BUILT-IN MESSY SAMPLE DATASETS (100 ROWS EACH)
 # ---------------------------------------------------------
 @st.cache_data
 def load_builtin_industry_demand() -> pd.DataFrame:
-    """Illustrative messy Industry-Demanded Skills benchmark dataset."""
+    """Illustrative messy Industry-Demanded Skills benchmark dataset (100 rows)."""
     rows = [
+        # Languages (15)
         ("  Python  ", "Languages", "AI / ML Engineer", "96%", "Python 3.12, uv"),
-        ("python", "languages", "AI / ML Engineer", "96%", "Python 3.12, uv"),  # duplicate
-        ("pythn", "Languages", "Data Analyst", 8.8, "Pandas, Polars"),  # typo + 0-10 scale
+        ("python", "languages", "AI / ML Engineer", "96%", "Python 3.12, uv"),
+        ("pythn", "Languages", "Data Analyst", 8.8, "Pandas, Polars"),
+        ("Java", "Languages", "SDE / Backend", "78%", "Java 21, Maven"),
+        ("C / C++", "Languages", "SDE / Backend", 45, "GCC, CMake"),
+        ("TypeScript / JS", "Languages", "Full-Stack Web", 95, "TypeScript, ESNext"),
+        ("Go (Golang)", "Languages", "Cloud / DevOps", "72%", "Go 1.22, Gin"),
+        ("Rust", "Languages", "SDE / Backend", 38, "Cargo, Tokio"),
+        ("Bash / Shell Scripting", "Languages", "Cloud / DevOps", "86%", "Bash, Zsh"),
+        ("R Programming", "Languages", "Data Analyst", 42, "Tidyverse, ggplot2"),
+        ("Kotlin", "Languages", "SDE / Backend", "54%", "Kotlin, Coroutines"),
+        ("Swift", "Languages", "Full-Stack Web", 36, "SwiftUI, Xcode"),
+        ("C# / .NET", "Languages", "SDE / Backend", "66%", ".NET 8, ASP.NET"),
+        ("Scala", "Languages", "Data Analyst", 39, "Scala, Spark"),
+        ("SQL Scripting", "Languages", "Data Analyst", "89%", "PL/SQL, T-SQL"),
+
+        # Databases (15)
         ("SQL", "Databases", "Data Analyst", "95%", "PostgreSQL, BigQuery"),
         ("sql ", "Databases", "SDE / Backend", 82, "PostgreSQL, MySQL"),
+        ("PostgreSQL / MySQL", "Databases", "SDE / Backend", "79%", "PostgreSQL, Indexing"),
+        ("MongoDB", "Databases", "Full-Stack Web", 65, "MongoDB Atlas"),
+        ("Redis", "Databases", "SDE / Backend", "68%", "Redis Cache, Streams"),
+        ("Snowflake / BigQuery", "Databases", "Data Analyst", 76, "Snowflake, dbt"),
+        ("Vector Databases", "Databases", "AI / ML Engineer", "74%", "Pinecone, pgvector"),
+        ("Apache Cassandra", "Databases", "SDE / Backend", 34, "Cassandra, CQL"),
+        ("Elasticsearch", "Databases", "SDE / Backend", "58%", "ELK Stack, Lucene"),
+        ("DynamoDB", "Databases", "Cloud / DevOps", 52, "AWS DynamoDB"),
+        ("Neo4j (Graph DB)", "Databases", "AI / ML Engineer", "35%", "Neo4j, Cypher"),
+        ("ClickHouse", "Databases", "Data Analyst", 44, "ClickHouse OLAP"),
+        ("SQLite / DuckDB", "Databases", "Data Analyst", "61%", "DuckDB, SQLite"),
+        ("Database Sharding", "Databases", "SDE / Backend", 63, "Vitess, Citus"),
+        ("Data Modeling (ER/Star)", "Databases", "Data Analyst", "77%", "dbt, Star Schema"),
+
+        # Core CS (16)
+        ("Data Structures & Algorithms", "Core CS", "SDE / Backend", 92, "LeetCode, Profiling"),
+        ("Operating Systems", "Core CS", "Cloud / DevOps", 78, "Linux Kernel, eBPF"),
+        ("Computer Networks", "Core CS", "Cloud / DevOps", 85, "TCP/IP, DNS, TLS"),
+        ("DBMS Theory", "Core CS", "SDE / Backend", 64, "ACID, Transactions"),
+        ("System Design", "Core CS", "SDE / Backend", "89%", "Load Balancers, Sharding"),
+        ("Object-Oriented Design", "Core CS", "SDE / Backend", 75, "SOLID, Design Patterns"),
+        ("Cybersecurity Fundamentals", "Core CS", "Cloud / DevOps", "80%", "OWASP, IAM, TLS"),
+        ("Distributed Systems", "Core CS", "SDE / Backend", "84%", "Raft, Paxos, CAP"),
+        ("Compiler Design", "Core CS", "SDE / Backend", 22, "LLVM, ANTLR"),
+        ("Discrete Mathematics", "Core CS", "AI / ML Engineer", 48, "Graph Theory, Logic"),
+        ("Linear Algebra & Calc", "Core CS", "AI / ML Engineer", "79%", "Matrices, Gradients"),
+        ("Probability & Statistics", "Core CS", "Data Analyst", 88, "Hypothesis Testing"),
+        ("Software Testing & QA", "Core CS", "SDE / Backend", "81%", "Pytest, JUnit, TDD"),
+        ("Concurrency & Multithreading", "Core CS", "SDE / Backend", 73, "Asyncio, Mutexes"),
+        ("Computer Architecture", "Core CS", "SDE / Backend", 31, "CPU Cache, SIMD"),
+        ("Legacy Assembly", "Core CS", "SDE / Backend", -15, "x86 Assembly"),
+
+        # Web & Frameworks (18)
+        ("React / Next.js", "Web & Frameworks", "Full-Stack Web", "92%", "React 19, Next.js"),
+        ("Node.js / Express", "Web & Frameworks", "Full-Stack Web", 82, "Node.js, Express"),
+        ("REST APIs", "Web & Frameworks", "SDE / Backend", 86, "OpenAPI, Postman"),
+        ("FastAPI / Django", "Web & Frameworks", "AI / ML Engineer", 74, "FastAPI, Pydantic"),
+        ("Spring Boot", "Web & Frameworks", "SDE / Backend", "71%", "Spring Boot 3, JPA"),
+        ("GraphQL", "Web & Frameworks", "Full-Stack Web", 54, "Apollo, Hasura"),
+        ("Tailwind CSS", "Web & Frameworks", "Full-Stack Web", "76%", "Tailwind, CSS3"),
+        ("Microservices Architecture", "Web & Frameworks", "SDE / Backend", 81, "gRPC, Kafka"),
+        ("Angular / Vue.js", "Web & Frameworks", "Full-Stack Web", 49, "Vue 3, Angular 18"),
+        ("HTML5 / CSS3 / Accessibility", "Web & Frameworks", "Full-Stack Web", "84%", "WCAG, Semantic HTML"),
+        ("OAuth2 / JWT Auth", "Web & Frameworks", "SDE / Backend", 79, "Auth0, Keycloak"),
+        ("WebSockets / Real-Time", "Web & Frameworks", "Full-Stack Web", "58%", "Socket.IO, SSE"),
+        ("gRPC & Protobuf", "Web & Frameworks", "SDE / Backend", 62, "gRPC, HTTP/2"),
+        ("Playwright / Cypress", "Web & Frameworks", "Full-Stack Web", "67%", "E2E Testing"),
+        ("Streamlit / Gradio", "Web & Frameworks", "AI / ML Engineer", 64, "Streamlit, Gradio"),
+        ("Flask", "Web & Frameworks", "SDE / Backend", 46, "Flask, Jinja2"),
+        ("Redux / Zustand", "Web & Frameworks", "Full-Stack Web", "59%", "State Management"),
+        ("Serverless Functions", "Web & Frameworks", "Cloud / DevOps", 61, "AWS Lambda, Vercel"),
+
+        # Cloud & DevOps (18)
         ("Cloud & Data Engineering", "Cloud & DevOps", "Cloud / DevOps", "94%", "AWS, Spark, Airflow"),
-        ("  cloud & data  ", "cloud & devops", "Cloud / DevOps", 94, "AWS, Spark, Airflow"),  # alias dup
+        ("  cloud & data  ", "cloud & devops", "Cloud / DevOps", 94, "AWS, Spark, Airflow"),
         ("Docker & Kubernetes", "Cloud & DevOps", "Cloud / DevOps", "95%", "Docker, K8s, Helm"),
         ("k8s & docker", "Cloud & DevOps", "SDE / Backend", 68, "Docker Compose"),
         ("CI/CD Pipelines", "Cloud & DevOps", "Cloud / DevOps", 92, "GitHub Actions"),
         ("Git & GitHub", "Cloud & DevOps", "SDE / Backend", "90%", "Git, GitHub PRs"),
-        ("Data Structures & Algorithms", "Core CS", "SDE / Backend", 92, "LeetCode, Profiling"),
-        ("Operating Systems", "Core CS", "Cloud / DevOps", 78, "Linux Kernel, eBPF"),
-        ("Computer Networks", "Core CS", "Cloud / DevOps", 85, "TCP/IP, DNS, TLS"),
-        ("React / Next.js", "Web & Frameworks", "Full-Stack Web", "92%", "React 19, Next.js"),
-        ("REST APIs", "Web & Frameworks", "SDE / Backend", 86, "OpenAPI, Postman"),
+        ("AWS / Azure / GCP", "Cloud & DevOps", "Cloud / DevOps", "93%", "AWS, Azure, IAM"),
+        ("Terraform / IaC", "Cloud & DevOps", "Cloud / DevOps", 84, "Terraform, Ansible"),
+        ("Prometheus & Grafana", "Cloud & DevOps", "Cloud / DevOps", "77%", "Prometheus, Grafana"),
+        ("Linux Administration", "Cloud & DevOps", "Cloud / DevOps", 88, "systemd, ufw, ssh"),
+        ("Nginx / Reverse Proxy", "Cloud & DevOps", "Cloud / DevOps", "71%", "Nginx, Traefik"),
+        ("Apache Kafka", "Cloud & DevOps", "SDE / Backend", 69, "Kafka, Event Streams"),
+        ("Apache Airflow", "Cloud & DevOps", "Data Analyst", "72%", "Airflow DAGs, Prefect"),
+        ("Helm & ArgoCD", "Cloud & DevOps", "Cloud / DevOps", 63, "GitOps, ArgoCD"),
+        ("Cloud Security & IAM", "Cloud & DevOps", "Cloud / DevOps", "82%", "IAM, KMS, Vault"),
+        ("OpenTelemetry", "Cloud & DevOps", "Cloud / DevOps", 58, "Distributed Tracing"),
+        ("FinOps / Cloud Cost", "Cloud & DevOps", "Cloud / DevOps", "47%", "Cost Explorer"),
+        ("Ansible Automation", "Cloud & DevOps", "Cloud / DevOps", 53, "Ansible Playbooks"),
+
+        # AI & Data (18)
         ("Machine Learning", "AI & Data", "AI / ML Engineer", "94%", "scikit-learn, XGBoost"),
-        ("mlops & ai", "AI & Data", "AI / ML Engineer", "TBD", "MLflow, BentoML"),  # missing TBD
+        ("mlops & ai", "AI & Data", "AI / ML Engineer", "TBD", "MLflow, BentoML"),
         ("Deep Learning / PyTorch", "AI & Data", "AI / ML Engineer", 84, "PyTorch, HuggingFace"),
+        ("LLM & Prompt Engineering", "AI & Data", "AI / ML Engineer", "91%", "LangChain, OpenAI"),
+        ("Pandas / NumPy", "AI & Data", "Data Analyst", 88, "Pandas, Polars, NumPy"),
         ("Power BI / Tableau", "AI & Data", "Data Analyst", 84, "Power BI, Tableau"),
-        ("Legacy Assembly", "Core CS", "SDE / Backend", -15, "x86 Assembly"),  # negative outlier
-        ("Quantum Buzzword", None, "AI / ML Engineer", 210, "Qiskit"),  # >100 outlier + None
-        ("TypeScript / JS", "Web & Frameworks", "Full-Stack Web", 95, "TypeScript, ESNext"),
-        ("FastAPI / Django", "Web & Frameworks", "AI / ML Engineer", 64, "FastAPI, Pydantic"),
+        ("RAG & Agentic Workflows", "AI & Data", "AI / ML Engineer", "87%", "LlamaIndex, LangGraph"),
+        ("Feature Engineering", "AI & Data", "AI / ML Engineer", 76, "Feast, scikit-learn"),
+        ("Natural Language Processing", "AI & Data", "AI / ML Engineer", "78%", "spaCy, Transformers"),
+        ("Computer Vision", "AI & Data", "AI / ML Engineer", 66, "OpenCV, YOLO"),
+        ("A/B Testing & Experimentation", "AI & Data", "Data Analyst", "81%", "Statsmodels, Optimizely"),
+        ("ETL / ELT Pipelines", "AI & Data", "Data Analyst", 85, "dbt, Airbyte"),
+        ("Apache Spark / PySpark", "AI & Data", "Data Analyst", "75%", "PySpark, Databricks"),
+        ("Data Visualization (Plotly)", "AI & Data", "Data Analyst", 79, "Plotly, Seaborn"),
+        ("Model Evaluation & Guardrails", "AI & Data", "AI / ML Engineer", "73%", "Weights & Biases"),
+        ("Time Series Forecasting", "AI & Data", "Data Analyst", 58, "Prophet, ARIMA"),
+        ("Excel & Spreadsheet Modeling", "AI & Data", "Data Analyst", "82%", "Pivot Tables, PowerQuery"),
+        ("Quantum Buzzword", None, "AI / ML Engineer", 210, "Qiskit"),
     ]
     return pd.DataFrame(rows, columns=["Skill", "Domain", "Role", "Demand_Raw", "Industry_Tools"])
 
 
 @st.cache_data
 def load_builtin_curriculum() -> pd.DataFrame:
-    """Illustrative messy Current CS Curriculum coverage dataset."""
+    """Illustrative messy Current CS Curriculum coverage dataset (100 rows)."""
     rows = [
+        # Languages (15)
         ("  Python  ", "All Courses", "85", "Applied Python packaging lab"),
         ("python", "All Courses", "85", "Applied Python packaging lab"),
         ("pythn", "Core Only", "65%", "Data wrangling core lab"),
+        ("Java", "Core Only", 88, "Enterprise Spring Boot patterns"),
+        ("C / C++", "Core Only", 94, "Already strong in Core CS"),
+        ("TypeScript / JS", "All Courses", 55, "Mandatory TypeScript module"),
+        ("Go (Golang)", "All Courses", 10, "Cloud-native Go elective"),
+        ("Rust", "All Courses", 5, "Systems programming elective"),
+        ("Bash / Shell Scripting", "Core Only", 42, "Linux automation & scripting lab"),
+        ("R Programming", "All Courses", 35, "Statistical computing workshop"),
+        ("Kotlin", "All Courses", 18, "Modern JVM / Android elective"),
+        ("Swift", "All Courses", 12, "Mobile app dev elective"),
+        ("C# / .NET", "All Courses", 25, "Enterprise .NET elective"),
+        ("Scala", "All Courses", 8, "Functional & Spark elective"),
+        ("SQL Scripting", "Core Only", 58, "Stored procedures & triggers lab"),
+
+        # Databases (15)
         ("SQL", "Core Only", 60, "Window functions & query tuning"),
-        ("sql ", "Core Only", "N/A", "Production schema design"),  # missing N/A
-        ("Cloud & Data Engineering", "All Courses", 32, "Cloud data pipelines capstone"),
-        ("  cloud & data  ", "All Courses", 32, "Cloud data pipelines capstone"),
-        ("Docker & Kubernetes", "All Courses", "3.5/10", "Container orchestration lab"),  # 0-10 fraction
-        ("k8s & docker", "Core Only", 5, "Containerization in OS/SE"),
-        ("CI/CD Pipelines", "All Courses", 28, "Automated testing & CI/CD lab"),
-        ("Git & GitHub", "Core Only", "25", "Mandatory Sem-1 Git workflow"),
+        ("sql ", "Core Only", "N/A", "Production schema design"),
+        ("PostgreSQL / MySQL", "Core Only", 52, "Indexing & query plans lab"),
+        ("MongoDB", "All Courses", 48, "NoSQL data modeling workshop"),
+        ("Redis", "All Courses", 12, "Caching & distributed state lab"),
+        ("Snowflake / BigQuery", "All Courses", 15, "Cloud data warehousing module"),
+        ("Vector Databases", "All Courses", 8, "RAG & semantic search lab"),
+        ("Apache Cassandra", "All Courses", 10, "Distributed NoSQL elective"),
+        ("Elasticsearch", "All Courses", 9, "Full-text search & logging lab"),
+        ("DynamoDB", "All Courses", 11, "Serverless NoSQL module"),
+        ("Neo4j (Graph DB)", "All Courses", 14, "Graph data modeling elective"),
+        ("ClickHouse", "All Courses", 4, "Columnar OLAP analytics lab"),
+        ("SQLite / DuckDB", "All Courses", 22, "Embedded analytics lab"),
+        ("Database Sharding", "All Courses", 18, "Horizontal scaling module"),
+        ("Data Modeling (ER/Star)", "Core Only", 65, "Dimensional modeling workshop"),
+
+        # Core CS (16)
         ("Data Structures & Algorithms", "Core Only", 95, "Already strong in Core CS"),
         ("Operating Systems", "Core Only", 88, "Connect OS to containers"),
         ("Computer Networks", "Core Only", 85, "Cloud networking lab"),
+        ("DBMS Theory", "Core Only", 90, "Already strong in Core CS"),
+        ("System Design", "All Courses", 24, "Scalable architecture capstone"),
+        ("Object-Oriented Design", "Core Only", 78, "Clean architecture & testing"),
+        ("Cybersecurity Fundamentals", "All Courses", 40, "AppSec & cloud IAM lab"),
+        ("Distributed Systems", "All Courses", 28, "Consensus & fault tolerance lab"),
+        ("Compiler Design", "Core Only", 82, "Already well covered in Core CS"),
+        ("Discrete Mathematics", "Core Only", 91, "Already strong in Core CS"),
+        ("Linear Algebra & Calc", "Core Only", 86, "Connect math to ML gradients"),
+        ("Probability & Statistics", "Core Only", 74, "Applied A/B testing module"),
+        ("Software Testing & QA", "Core Only", 36, "Mandatory unit & integration testing"),
+        ("Concurrency & Multithreading", "Core Only", 54, "Async & parallel programming lab"),
+        ("Computer Architecture", "Core Only", 84, "Already strong in Core CS"),
+        ("Legacy Assembly", "Core Only", 90, "Reduce legacy weight"),
+
+        # Web & Frameworks (18)
         ("React / Next.js", "All Courses", 45, "Modern frontend architecture"),
+        ("Node.js / Express", "All Courses", 45, "Backend API & middleware"),
         ("REST APIs", "All Courses", 52, "API design & auth studio"),
+        ("FastAPI / Django", "All Courses", 42, "Python microservice lab"),
+        ("Spring Boot", "All Courses", 30, "Java backend microservice lab"),
+        ("GraphQL", "All Courses", 14, "Modern API query elective"),
+        ("Tailwind CSS", "All Courses", 28, "UI engineering workshop"),
+        ("Microservices Architecture", "All Courses", 18, "Event-driven systems lab"),
+        ("Angular / Vue.js", "All Courses", 22, "SPA framework elective"),
+        ("HTML5 / CSS3 / Accessibility", "Core Only", 62, "Web accessibility & responsive lab"),
+        ("OAuth2 / JWT Auth", "All Courses", 24, "API security & SSO module"),
+        ("WebSockets / Real-Time", "All Courses", 16, "Real-time streaming lab"),
+        ("gRPC & Protobuf", "All Courses", 10, "High-performance RPC module"),
+        ("Playwright / Cypress", "All Courses", 12, "Automated browser testing lab"),
+        ("Streamlit / Gradio", "All Courses", 20, "Rapid ML app prototyping"),
+        ("Flask", "All Courses", 38, "Lightweight Python web lab"),
+        ("Redux / Zustand", "All Courses", 18, "Frontend state management"),
+        ("Serverless Functions", "All Courses", 15, "Event-driven cloud functions"),
+
+        # Cloud & DevOps (18)
+        ("Cloud & Data Engineering", "All Courses", 32, "Cloud data pipelines capstone"),
+        ("  cloud & data  ", "All Courses", 32, "Cloud data pipelines capstone"),
+        ("Docker & Kubernetes", "All Courses", "3.5/10", "Container orchestration lab"),
+        ("k8s & docker", "Core Only", 5, "Containerization in OS/SE"),
+        ("CI/CD Pipelines", "All Courses", 28, "Automated testing & CI/CD lab"),
+        ("Git & GitHub", "Core Only", "25", "Mandatory Sem-1 Git workflow"),
+        ("AWS / Azure / GCP", "All Courses", 38, "Cloud fundamentals & IAM"),
+        ("Terraform / IaC", "All Courses", 10, "Infrastructure-as-Code lab"),
+        ("Prometheus & Grafana", "All Courses", 12, "Observability & monitoring"),
+        ("Linux Administration", "Core Only", 48, "Server ops & systemd lab"),
+        ("Nginx / Reverse Proxy", "All Courses", 19, "Web server & TLS config lab"),
+        ("Apache Kafka", "All Courses", 11, "Streaming data pipelines lab"),
+        ("Apache Airflow", "All Courses", 14, "Workflow orchestration lab"),
+        ("Helm & ArgoCD", "All Courses", 6, "GitOps deployment elective"),
+        ("Cloud Security & IAM", "All Courses", 20, "Zero-trust cloud security"),
+        ("OpenTelemetry", "All Courses", 5, "Observability & tracing lab"),
+        ("FinOps / Cloud Cost", "All Courses", 4, "Cloud cost optimization module"),
+        ("Ansible Automation", "All Courses", 12, "Configuration management lab"),
+
+        # AI & Data (18)
         ("Machine Learning", "All Courses", 72, "Applied ML evaluation lab"),
         ("mlops & ai", "Core Only", 12, "Model serving & monitoring"),
         ("Deep Learning / PyTorch", "All Courses", 58, "Neural nets & LLM fine-tuning"),
+        ("LLM & Prompt Engineering", "All Courses", 22, "Generative AI & RAG studio"),
+        ("Pandas / NumPy", "Core Only", 68, "Data wrangling & EDA lab"),
         ("Power BI / Tableau", "All Courses", 48, "BI storytelling & dashboards"),
-        ("Legacy Assembly", "Core Only", 90, "Reduce legacy weight"),
-        ("Quantum Buzzword", "All Courses", "", "Outlier / unverified demand"),  # blank
-        ("TypeScript / JS", "All Courses", 55, "Mandatory TypeScript module"),
-        ("FastAPI / Django", "All Courses", 42, "Python microservice lab"),
+        ("RAG & Agentic Workflows", "All Courses", 15, "Vector search & agentic AI lab"),
+        ("Feature Engineering", "All Courses", 34, "Production ML features lab"),
+        ("Natural Language Processing", "All Courses", 42, "Transformers & text analytics"),
+        ("Computer Vision", "All Courses", 40, "Image classification & detection"),
+        ("A/B Testing & Experimentation", "All Courses", 26, "Causal inference & testing"),
+        ("ETL / ELT Pipelines", "All Courses", 24, "Modern data stack with dbt"),
+        ("Apache Spark / PySpark", "All Courses", 22, "Distributed data processing"),
+        ("Data Visualization (Plotly)", "All Courses", 44, "Interactive storytelling lab"),
+        ("Model Evaluation & Guardrails", "All Courses", 14, "AI safety & evals module"),
+        ("Time Series Forecasting", "All Courses", 28, "Forecasting & anomaly lab"),
+        ("Excel & Spreadsheet Modeling", "Core Only", 50, "Business analytics modeling"),
+        ("Quantum Buzzword", "All Courses", "", "Outlier / unverified demand"),
     ]
     return pd.DataFrame(rows, columns=["Skill", "Track", "Coverage_Raw", "Suggested_Addition"])
 
@@ -516,7 +702,7 @@ elif industry_source_opt == "Derive from Combined Uploaded File" and combined_fi
     ind_label = f"Combined File ({combined_file.name})"
 else:
     df_ind = load_builtin_industry_demand()
-    ind_label = "Built-in Industry Demand Benchmark (Illustrative Messy Sample)"
+    ind_label = "Built-in Industry Demand Benchmark (100-Row Messy Sample)"
 
 # Resolve CS Curriculum DataFrame
 if curriculum_source_opt == "Upload CS Curriculum File (CSV/JSON)" and cur_file is not None:
@@ -527,7 +713,7 @@ elif curriculum_source_opt == "Derive from Combined Uploaded File" and combined_
     cur_label = f"Combined File ({combined_file.name})"
 else:
     df_cur = load_builtin_curriculum()
-    cur_label = "Built-in CS Curriculum Sample (Illustrative Messy Sample)"
+    cur_label = "Built-in CS Curriculum Sample (100-Row Messy Sample)"
 
 # Merge raw sources on Skill (preserving raw messy rows)
 if industry_source_opt == "Derive from Combined Uploaded File" and curriculum_source_opt == "Derive from Combined Uploaded File" and combined_file is not None:
