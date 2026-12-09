@@ -2,6 +2,7 @@
 # Identifying the Gap: Industry-Demanded Skills vs. Current CS Curriculum
 
 An interactive **Data Analytics & Visualization** Streamlit web application that audits, cleans, preprocesses, and visualizes the alignment gap between **industry-demanded technical skills** and **current Computer Science (CS) curriculum coverage**.
+Please click on the left arrow mark for more options in the application
 
 ## ✨ Key Features
 - **Atmospheric Motion UI & Accessibility**: Drifting mesh gradient background, cursor-reactive glow, translucent glassmorphism cards/tables, and a **Reduced Motion** toggle.
